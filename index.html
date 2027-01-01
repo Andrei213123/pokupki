@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Список покупок</title>
+<meta name="claude:search" content="Учёт продуктов за месяц: список покупок по отделам магазина с ценами, завершение похода, история закупок и траты месяца по категориям и товарам. Помнит прошлые цены и считает незапланированное. Классический стиль: тёмно-синий, бордовый, полоска галстука. Grocery list, monthly grocery spending tracker.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#14233f">
+<meta name="apple-mobile-web-app-title" content="Покупки">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1626);--ink:light-dark(#14233f,#eef1f7);--soft:light-dark(#566077,#a9b3c7);--line:light-dark(#ccd1db,#2c3a55);--red:light-dark(#6d1f2f,#e08a9a);--fill:light-dark(#6d1f2f,#a23a50);--bar:light-dark(#14233f,#1b2a48)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #3b6fd1;outline-offset:2px}
+[hidden]{display:none!important}
+.w{max-width:720px;margin:auto;padding-inline:20px}
+.pf{font-family:"Playfair Display",Georgia,serif;font-weight:500;font-feature-settings:"lnum","tnum";white-space:nowrap}
+.b{min-height:46px;padding:0 16px;border:1.5px solid var(--ink);background:none;font-weight:600}
+.b.p{background:var(--fill);border-color:var(--fill);color:#fff}.b.r{border-color:var(--red);color:var(--red)}
+.f{width:100%;height:48px;padding:0 12px;border:1.5px solid var(--line);border-radius:0;background:var(--bg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#tie{display:block;width:100%;height:58px}
+nav{display:flex;align-items:center;gap:24px;padding-block:16px 6px}
+nav button{border:0;background:none;padding:6px 0;min-height:48px;font:600 30px/1.1 "Playfair Display",Georgia,serif;color:var(--soft);border-bottom:3px solid transparent}
+nav button[aria-pressed=true]{color:var(--ink);border-color:var(--fill)}
+nav #set{margin-left:auto;font:600 15px Manrope,system-ui,sans-serif}
+</style>
+<svg id="tie" aria-hidden="true"><defs><pattern id="pt" width="92" height="92" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="92" height="92" fill="#14233f"/><rect width="26" height="92" x="33" fill="#6d1f2f"/><rect width="4" height="92" x="25" fill="#d9c08a"/><rect width="4" height="92" x="63" fill="#d9c08a"/></pattern></defs><rect width="100%" height="58" fill="url(#pt)"/></svg>
+<nav class="w"><button id="t-list" aria-pressed="true">Список</button><button id="t-month" aria-pressed="false">Месяц</button><button id="set">Настройки</button></nav>
+<style>
+#list{padding-bottom:150px}
+.add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:14px 0 4px}.add select{grid-column:1/-1}
+ul{list-style:none;margin:0;padding:0}
+h2{font:600 22px/1.2 "Playfair Display",Georgia,serif;margin:30px 0 8px}#h2u{color:var(--red)}
+.hd{font-weight:600;font-size:14px;color:var(--soft);padding:16px 0 6px}
+.it{display:grid;grid-template-columns:40px minmax(0,1fr) 98px;column-gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.ck{appearance:none;width:48px;height:44px;margin:0 0 0 -8px;border:0;cursor:pointer;display:grid;place-items:center;position:relative}
+.ck::before{content:"";width:26px;height:26px;border:1.5px solid var(--ink)}
+.ck:checked::before{background:var(--fill);border-color:var(--fill)}
+.ck:checked::after{content:"";position:absolute;width:7px;height:13px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg)}
+.nm{display:block;font-size:18px;font-weight:600;line-height:1.25;overflow-wrap:anywhere;cursor:pointer;padding-top:6px}.done .nm{color:var(--soft)}
+.q{display:flex;align-items:center;font-size:15px;color:var(--soft);white-space:nowrap}
+.q span{flex:none}.nr{display:flex;align-items:flex-start}.nr .nm{flex:1}.mo{width:36px;height:44px;flex:none;border:0;background:none;font-size:22px;margin:-4px 0}
+.q button{width:40px;height:44px;flex:none;border:0;background:none;font-size:22px;color:var(--ink)}.q button:first-child{margin-left:-13px}
+.pr{display:flex;align-items:center;height:48px;border-bottom:1.5px solid var(--ink);cursor:text}
+.pr:focus-within{border-color:#3b6fd1;border-width:3px}
+.pr input{width:100%;height:100%;border:0;background:none;outline:0;text-align:right;font-size:24px;padding:0 5px 0 0}.pr input::placeholder{color:var(--soft);opacity:.65}
+.sm{display:block;text-align:right;font-size:13px;line-height:1.3;color:var(--soft);padding-top:4px}.sm b{color:var(--red);font-weight:600}
+#bar{position:fixed;inset:auto 0 0;background:var(--bar);color:#fff;padding-bottom:env(safe-area-inset-bottom,0px)}
+#bar .w{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+#tot{font-size:32px;line-height:1.15}#cnt{font-size:14px}
+#bar .b{border-color:#fff;background:#fff;color:#14233f;flex:none}#bar .b:disabled{opacity:.55;cursor:default}
+.msg{color:var(--soft);margin:18px 0}
+</style>
+<main>
+<section id="list" class="w">
+<form class="add" id="add"><input class="f" id="new" list="known" aria-label="Новый товар" placeholder="Добавить товар" maxlength="80" autocomplete="off"><button class="b p">Добавить</button><select class="f" id="ns" aria-label="Куда добавить"><option value="0">В основной список</option><option value="1">По желанию</option><option value="2">Незапланированные</option></select></form>
+<datalist id="known"></datalist>
+<p class="msg" id="msg" role="status">Загружаю список…</p>
+<ul id="l0"></ul>
+<h2 id="h1o" hidden>По желанию</h2><ul id="l1"></ul>
+<h2 id="h2u" hidden>Незапланированные</h2><ul id="l2"></ul>
+</section>
+<style>
+#month{padding-bottom:60px}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.mh button{width:48px;height:48px;border:1.5px solid var(--line);background:none;font-size:22px}.mh button:disabled{opacity:.35}
+#mn{font-weight:600;font-size:18px}
+#big{font-size:clamp(50px,15vw,76px);line-height:1.1;margin-top:14px}
+.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 0;padding:14px 0;border-block:1px solid var(--line)}
+.st b{display:block;font-size:22px}.st span{font-size:14px;line-height:1.3;color:var(--soft);display:block}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:12px 0;min-height:48px}summary::-webkit-details-marker{display:none}
+.r{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.r>span:first-child{overflow-wrap:anywhere}.r .pf{font-size:20px}
+.track{display:block;height:10px;margin-top:8px;background:var(--line)}.track i{display:block;height:100%;background:var(--fill)}
+.in{padding:0 0 14px 14px}.in .r{padding:7px 0}.in .pf{font-size:17px}.in small,.r small{font-size:14px;color:var(--soft)}
+.in .pr{width:104px;flex:none;height:44px}.in .pr input{font-size:18px}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.act .f{width:auto;flex:1 1 140px}.act .b{flex:none}
+</style>
+<section id="month" class="w" hidden>
+<div class="mh"><button id="mp" aria-label="Предыдущий месяц">‹</button><span id="mn"></span><button id="mx" aria-label="Следующий месяц">›</button></div>
+<div id="big" class="pf"></div><div id="mb"></div>
+</section>
+</main>
+<div id="bar"><div class="w"><div><div id="cnt"></div><div id="tot" class="pf">0,00 €</div></div><button class="b" id="fin">Завершить покупку</button></div></div>
+<style>
+dialog{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-top:8px solid #6d1f2f;padding:22px 20px;background:var(--bg);color:var(--ink);box-shadow:0 12px 50px #0008}
+dialog::backdrop{background:#0a1120aa}
+dialog h2{margin:0 0 12px;font-size:26px;color:var(--ink)!important}
+dialog label,.lb{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}dialog label .f{color:var(--ink);font-size:16px;margin-top:4px}
+dialog p{margin:10px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ord li{display:flex;align-items:center;border-bottom:1px solid var(--line)}.ord span{flex:1}.ord button{width:44px;height:44px;border:0;background:none;font-size:18px}
+textarea.f{height:84px;padding:10px 12px;font-size:16px}
+#toast{position:fixed;left:16px;right:16px;bottom:104px;max-width:440px;margin:auto;background:var(--ink);color:var(--bg);padding:6px 6px 6px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#toast button{min-height:44px;border:0;background:none;font-weight:700;text-decoration:underline;padding:0 12px}
+</style>
+<dialog id="de" aria-labelledby="deh"><form method="dialog" id="ef"><h2 id="deh">Товар</h2>
+<label>Название<input class="f" id="en" maxlength="80" required></label>
+<label>Отдел<select class="f" id="ec"></select></label>
+<label>Раздел<select class="f" id="es"><option value="0">Основной список</option><option value="1">По желанию</option><option value="2">Незапланированные</option></select></label>
+<label>Единица<select class="f" id="eu"><option value="pc">Штука</option><option value="pack">Упаковка</option><option value="block">Блок</option><option value="bag">Пакет</option></select></label>
+<div class="act"><button class="b p" id="eok">Сохранить</button><button type="button" class="b r" id="edel">Удалить</button></div></form></dialog>
+<dialog id="df" aria-labelledby="dfh"><form method="dialog" id="ff"><h2 id="dfh">Завершить покупку</h2>
+<p id="fi"></p>
+<div class="two"><label>Дата<input type="date" class="f" id="fd" required></label><label>Магазин<input class="f" id="fs" list="shops" maxlength="40" placeholder="Delhaize"></label></div><datalist id="shops"></datalist>
+<label>Сумма на чеке, €<input class="f" id="fr" inputmode="decimal" autocomplete="off"></label>
+<p class="lb">Если чек отличается из-за скидки или залога за тару, впиши сумму с чека. Разница сохранится отдельной строкой.</p>
+<div class="act"><button class="b p" id="fok">Сохранить</button><button type="button" class="b" id="fno">Отмена</button></div></form></dialog>
+<dialog id="ds" aria-labelledby="dsh"><h2 id="dsh">Настройки</h2>
+<p>Порядок отделов, как ты идёшь по магазину:</p><ul class="ord" id="ord"></ul>
+<h2 style="margin-top:26px;font-size:22px">Перенос и копия данных</h2>
+<div class="act"><button class="b" id="xc">Скопировать данные</button><button class="b" id="xd">Скачать файл</button></div>
+<label>Вставить данные<textarea class="f" id="xi" placeholder="Вставь сюда скопированный текст"></textarea></label>
+<div class="act"><button class="b" id="xl">Загрузить</button><label class="b" style="margin:0;display:flex;align-items:center;font-size:16px;color:var(--ink);cursor:pointer" for="xf">Из файла</label><input type="file" id="xf" accept=".json,application/json" hidden></div>
+<p id="xm" role="status"></p>
+<div class="act"><button class="b p" id="xclose">Готово</button></div></dialog>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Вернуть</button></div>
+<script>
+{
+const $=i=>document.getElementById(i),K='shop-v2',COL=['items','trips','meta'];
+const U={pack:['упаковка','упаковки','упаковок'],block:['блок','блока','блоков'],bag:['пакет','пакета','пакетов'],pc:['шт.','шт.','шт.']};
+const D={veg:'Овощи и фрукты',bread:'Хлеб',meat:'Мясо и рыба',milk:'Молочное и яйца',dry:'Крупы, завтраки, специи',sweet:'Сладости и перекусы',drink:'Напитки',ice:'Заморозка',home:'Для дома',other:'Прочее'};
+// отдел угадывается по началу слова; его можно поменять у товара
+const G=[['ice','заморож|морожен|пицц|пельмен'],['sweet','мармелад|буэн|bueno|шокол|печен|конфет|батончик|чипс|kinder|nutella|вафл|торт|снек'],['veg','яблок|банан|ягод|фрукт|овощ|огур|помид|томат|картоф|лук|морков|салат|апельс|мандар|лимон|груш|виногр|авокад|капуст|перец|гриб|зелен|чеснок|клубник|малин|киви|манго'],['bread','хлеб|булк|багет|круас|тост|лаваш|тортил'],['meat','кур|мяс|говя|свин|фарш|рыб|лосос|тунец|колбас|ветчин|индей|стейк|сосис|бекон|кревет'],['milk','молок|йогурт|сыр|творо|кефир|сметан|масл|яйц|яйк|сливк|скир|моцар'],['dry','овсян|шарик|хлоп|мюсли|гранол|рис|макарон|спагет|греч|круп|мука|сахар|соль|кориц|специ|сироп|соус|консерв|орех|кетчуп'],['home','бумаг|порош|мыл|шампун|салфет|гел|губк'],['drink','вода|воды|кол|сок|напит|пив|чай|кофе|лимонад|энергет|cola|fanta']];
+const guess=n=>{n=n.toLowerCase();for(const[c,r]of G)if(new RegExp('(^|[\\s-])('+r+')').test(n))return c;return'other'};
+const M=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],MG=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const plural=(n,f)=>{const a=n%10,b=n%100;return a==1&&b!=11?f[0]:a>1&&a<5&&(b<12||b>14)?f[1]:f[2]};
+const num=c=>(c/100).toFixed(2).replace('.',','),eur=c=>(c<0?'−':'')+num(Math.abs(c))+' €';
+// деньги храним в центах; null = цены нет
+const parse=s=>{s=s.replace(/[\s€]/g,'').replace(',','.');return /^\d*\.?\d*$/.test(s)&&/\d/.test(s)?Math.round(parseFloat(s)*100):null};
+const today=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const key=n=>n.trim().toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ');
+const line=l=>(l.price||0)*l.qty,sum=a=>a.reduce((s,l)=>s+line(l),0),total=t=>sum(t.lines)+(t.adj||0);
+
+let S={items:{},trips:{},meta:{}},dirty={},db=null,busy=false,timer,undoFn,tt,view='list',mon=today().slice(0,7),last={},open={},eid=null;
+try{const s=JSON.parse(localStorage.getItem(K));
+  if(s){for(const c of COL)S[c]=s[c]||{};dirty=s.dirty||{}}
+  else{const o=JSON.parse(localStorage.getItem('shop-v1'));if(o){S.items=o.items||{};for(const i in o.dirty||{})dirty['items/'+i]=1}}}catch(e){}
+const keep=()=>{try{localStorage.setItem(K,JSON.stringify({...S,dirty}));return true}catch(e){return false}};
+const order=()=>{const o=(S.meta.settings?.order||[]).filter(c=>D[c]);return[...o,...Object.keys(D).filter(c=>!o.includes(c))]};
+const cat=t=>D[t.cat]?t.cat:guess(t.name);
+
+function touch(p){dirty[p]=(dirty[p]||0)+1;keep();draw();clearTimeout(timer);timer=setTimeout(flush,500)}
+async function flush(){
+  if(!db||busy)return;busy=true;
+  try{for(const p of Object.keys(dirty)){const v=dirty[p],[c,id]=p.split('/'),d=db.doc(p);
+    if(S[c][id])await d.set(JSON.parse(JSON.stringify(S[c][id])));else await d.delete();
+    if(dirty[p]===v)delete dirty[p]}}catch(e){}
+  busy=false;keep();
+  if(Object.keys(dirty).length){clearTimeout(timer);timer=setTimeout(flush,4000)}
+}
+addEventListener('online',flush);
+
+// память цен: последняя цена каждого товара из истории
+function memory(){last={};for(const t of Object.values(S.trips).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.at-b.at))for(const l of t.lines)if(l.price!=null)last[key(l.name)]={...l,date:t.date}}
+
+const rows={},heads={};
+function row(id){
+  const li=document.createElement('li');
+  li.innerHTML=`<input type="checkbox" class="ck"><div><div class="nr"><label class="nm"></label><button type="button" class="mo" aria-label="Изменить товар">⋯</button></div><div class="q"><button type="button" aria-label="Меньше">−</button><span></span><button type="button" aria-label="Больше">+</button></div></div><div><label class="pr"><input class="pf" inputmode="decimal" autocomplete="off" placeholder="0,00" enterkeyhint="done"><span class="pf">€</span></label><span class="sm"></span></div>`;
+  const q=s=>li.querySelector(s),[m,p]=li.querySelectorAll('.q button'),e=q('.mo'),T=()=>S.items[id],go=()=>touch('items/'+id);
+  const r={li,ck:q('.ck'),nm:q('.nm'),qt:q('.q span'),pr:q('.pr input'),sm:q('.sm')};
+  r.ck.id='c-'+id;r.nm.htmlFor=r.ck.id;r.pr.id='p-'+id;
+  r.ck.onchange=()=>{const t=T();t.done=r.ck.checked;if(t.done&&t.price==null){const o=last[key(t.name)];if(o)t.price=o.price;go();r.pr.focus()}else go()};
+  m.onclick=()=>{if(T().qty>1){T().qty--;go()}};p.onclick=()=>{T().qty++;go()};e.onclick=()=>edit(id);
+  r.pr.oninput=()=>{const v=parse(r.pr.value);T().price=v;if(v!=null)T().done=true;go()};
+  r.pr.onfocus=()=>r.pr.select();r.pr.onblur=()=>draw();r.pr.onkeydown=x=>{if(x.key=='Enter')r.pr.blur()};
+  return r;
+}
+function drawList(){
+  const I=S.items,o=order(),ids=Object.keys(I).sort((a,b)=>o.indexOf(cat(I[a]))-o.indexOf(cat(I[b]))||I[a].pos-I[b].pos||(a<b?-1:1));
+  for(const id in rows)if(!I[id]){rows[id].li.remove();delete rows[id]}
+  const seq=[[],[],[]];let n=0,no=0,tot=0;
+  for(const id of ids){
+    const t=I[id],r=rows[id]||(rows[id]=row(id)),g=Math.min(2,Number(t.opt)||0),c=cat(t),k=g+c;
+    if(!seq[g].c||seq[g].c!==c){seq[g].c=c;const h=heads[k]||(heads[k]=Object.assign(document.createElement('li'),{className:'hd',textContent:D[c]}));seq[g].push(h)}
+    seq[g].push(r.li);
+    r.li.className='it'+(t.done?' done':'');r.ck.checked=!!t.done;r.nm.textContent=t.name;
+    r.pr.setAttribute('aria-label','Цена за 1: '+t.name);
+    if(document.activeElement!==r.pr)r.pr.value=t.price==null?'':num(t.price);
+    r.qt.textContent=t.qty+' '+plural(t.qty,U[t.u]||U.pc);
+    const p=last[key(t.name)];let s='';
+    if(t.qty>1)s=t.price==null?'цена за 1':'× '+t.qty+' = '+eur(t.price*t.qty);
+    if(p){const d=t.price==null?null:t.price-p.price;s+=(s?'<br>':'')+(d==null?'было '+eur(p.price):d>0?'<b>дороже на '+eur(d)+'</b>':d<0?'дешевле на '+eur(-d):'цена прежняя')}
+    r.sm.innerHTML=s;
+    if(t.done){n++;if(t.price==null)no++;else tot+=line(t)}
+  }
+  seq.forEach((a,g)=>{const ul=$('l'+g);a.forEach((e,i)=>{if(ul.children[i]!==e)ul.insertBefore(e,ul.children[i]||null)});while(ul.children.length>a.length)ul.lastChild.remove()});
+  $('h1o').hidden=!seq[1].length;$('h2u').hidden=!seq[2].length;
+  $('tot').textContent=eur(tot);$('cnt').textContent=`В тележке ${n} из ${ids.length}`+(no?`, без цены ${no}`:'');$('fin').disabled=!n;
+  if(ids.length)$('msg').hidden=true;
+  const names={};for(const k in last)names[k]=last[k].name;
+  $('known').innerHTML=Object.values(names).map(x=>`<option value="${esc(x)}">`).join('');
+}
+const day=s=>{const[,m,d]=s.split('-');return+d+' '+MG[m-1]};
+const shift=(m,n)=>{const[y,k]=m.split('-').map(Number),d=new Date(y,k-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const of=m=>Object.entries(S.trips).filter(([,t])=>t.date.slice(0,7)==m).sort((a,b)=>a[1].date<b[1].date?1:a[1].date>b[1].date?-1:b[1].at-a[1].at);
+function drawMonth(){
+  if($('mb').contains(document.activeElement)&&document.activeElement.matches('input'))return;
+  const T=of(mon),all=T.flatMap(([,t])=>t.lines),sm=T.reduce((s,[,t])=>s+total(t),0),un=sum(all.filter(l=>Number(l.opt)==2)),adj=T.reduce((s,[,t])=>s+(t.adj||0),0);
+  const[y,m]=mon.split('-');$('mn').textContent=M[m-1]+' '+y;$('mx').disabled=mon>=today().slice(0,7);$('big').textContent=eur(sm);
+  const P=of(shift(mon,-1)),pv=P.reduce((s,[,t])=>s+total(t),0),cart=sum(Object.values(S.items).filter(t=>t.done));
+  let h='';
+  if(cart&&mon==today().slice(0,7))h+=`<p class="msg">В тележке сейчас ${eur(cart)}. Они попадут сюда, когда нажмёшь «Завершить покупку».</p>`;
+  if(!T.length)h+='<p class="msg">В этом месяце завершённых покупок пока нет.</p>';
+  else{
+    h+=`<div class="st"><div><b class="pf">${T.length}</b><span>${plural(T.length,['поход','похода','походов'])}</span></div><div><b class="pf">${eur(un)}</b><span>вне списка</span></div><div><b class="pf">${P.length?(sm>pv?'+':'')+eur(sm-pv):'нет'}</b><span>${P.length?'к прошлому месяцу':'данных за прошлый месяц'}</span></div></div><h2>На что ушло</h2>`;
+    const C={};for(const l of all){const c=C[cat(l)]||(C[cat(l)]={s:0,p:{}}),k=key(l.name)+'|'+l.u,p=c.p[k]||(c.p[k]={n:l.name,u:l.u,q:0,s:0});c.s+=line(l);p.q+=l.qty;p.s+=line(l)}
+    const A=Object.entries(C).sort((a,b)=>b[1].s-a[1].s),mx=Math.max(1,A[0]?.[1].s||0);
+    h+=A.map(([c,v])=>`<details data-k="c-${c}"><summary><span class="r"><span>${D[c]}</span><span class="pf">${eur(v.s)}</span></span><span class="track"><i style="width:${v.s/mx*100}%"></i></span></summary><div class="in">${Object.values(v.p).sort((a,b)=>b.s-a.s).map(p=>`<div class="r"><span>${esc(p.n)} <small>${Number(p.q)} ${plural(p.q,U[p.u]||U.pc)}</small></span><span class="pf">${eur(p.s)}</span></div>`).join('')}</div></details>`).join('');
+    if(adj)h+=`<div class="r" style="padding:12px 0"><span>Разница с чеками</span><span class="pf">${eur(adj)}</span></div>`;
+    h+='<h2>История походов</h2>'+T.map(([id,t])=>`<details data-k="${esc(id)}"><summary><span class="r"><span>${day(t.date)}${t.shop?', '+esc(t.shop):''} <small>${t.lines.length} ${plural(t.lines.length,['товар','товара','товаров'])}</small></span><span class="pf">${eur(total(t))}</span></span></summary><div class="in">${t.lines.map((l,i)=>`<div class="r" style="align-items:center"><span>${esc(l.name)} <small>${Number(l.qty)} ${plural(l.qty,U[l.u]||U.pc)}${Number(l.opt)==2?', вне списка':''}</small></span><label class="pr"><input class="pf" data-t="${esc(id)}" data-i="${i}" inputmode="decimal" aria-label="Цена за 1: ${esc(l.name)}" value="${l.price==null?'':num(l.price)}" placeholder="0,00"><span>€</span></label></div>`).join('')}${t.adj?`<div class="r"><span>Разница с чеком</span><span class="pf">${eur(t.adj)}</span></div>`:''}<small>Цены за 1, их можно исправить.</small><div class="act"><input type="date" class="f" data-d="${esc(id)}" aria-label="Дата похода" value="${esc(t.date)}"><button class="b r" data-x="${esc(id)}">Удалить поход</button></div></div></details>`).join('');
+  }
+  $('mb').innerHTML=h;for(const d of $('mb').querySelectorAll('details')){d.open=!!open[d.dataset.k];d.ontoggle=()=>{open[d.dataset.k]=d.open}}
+}
+$('mb').onchange=e=>{const a=e.target.dataset;
+  if(a.t&&S.trips[a.t]){S.trips[a.t].lines[a.i].price=parse(e.target.value);e.target.blur();touch('trips/'+a.t)}
+  if(a.d&&e.target.value&&S.trips[a.d]){S.trips[a.d].date=e.target.value;e.target.blur();touch('trips/'+a.d)}};
+$('mb').onclick=e=>{const id=e.target.dataset.x,t=S.trips[id];if(t){delete S.trips[id];touch('trips/'+id);toast('Поход удалён',()=>{S.trips[id]=t;touch('trips/'+id)})}};
+function draw(){memory();drawList();if(view=='month')drawMonth()}
+function show(v){view=v;$('list').hidden=$('bar').hidden=v!='list';$('month').hidden=v!='month';$('t-list').setAttribute('aria-pressed',v=='list');$('t-month').setAttribute('aria-pressed',v=='month');draw();scrollTo(0,0)}
+$('t-list').onclick=()=>show('list');$('t-month').onclick=()=>show('month');
+$('mp').onclick=()=>{mon=shift(mon,-1);drawMonth()};$('mx').onclick=()=>{mon=shift(mon,1);drawMonth()};
+function toast(s,f){$('tt').textContent=s;undoFn=f;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,8000)}
+$('undo').onclick=()=>{$('toast').hidden=true;undoFn&&undoFn()};
+
+$('add').onsubmit=e=>{e.preventDefault();const v=$('new').value.trim();if(!v)return;const o=last[key(v)],id='i'+Date.now().toString(36);
+  S.items[id]={name:v,u:o?.u||'pc',qty:1,opt:+$('ns').value,cat:o?cat(o):guess(v),done:false,price:null,pos:Date.now()};$('new').value='';touch('items/'+id)};
+$('ec').innerHTML=Object.entries(D).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+function edit(id){eid=id;const t=S.items[id];$('en').value=t.name;$('ec').value=cat(t);$('es').value=Math.min(2,Number(t.opt)||0);$('eu').value=U[t.u]?t.u:'pc';$('de').showModal()}
+$('ef').onsubmit=()=>{const t=S.items[eid],n=$('en').value.trim();if(!t||!n)return;Object.assign(t,{name:n,cat:$('ec').value,opt:+$('es').value,u:$('eu').value});touch('items/'+eid)};
+$('edel').onclick=()=>{const id=eid,t=S.items[id];$('de').close();if(!t)return;delete S.items[id];touch('items/'+id);toast('Удалено: '+t.name,()=>{S.items[id]=t;touch('items/'+id)})};
+
+const inCart=()=>Object.entries(S.items).filter(([,t])=>t.done);
+$('fin').onclick=()=>{const c=inCart(),no=c.filter(([,t])=>t.price==null).map(([,t])=>t.name);
+  $('fi').textContent=`${c.length} ${plural(c.length,['товар','товара','товаров'])} на ${eur(sum(c.map(x=>x[1])))}.`+(no.length?' Без цены: '+no.join(', ')+'.':'')+' Некупленное останется в списке.';
+  const sh=[...new Set(Object.values(S.trips).sort((a,b)=>b.at-a.at).map(t=>t.shop).filter(Boolean))];
+  $('shops').innerHTML=sh.map(s=>`<option value="${esc(s)}">`).join('');$('fs').value=sh[0]||'';$('fd').value=today();$('fr').value=num(sum(c.map(x=>x[1])));$('df').showModal()};
+$('fno').onclick=()=>$('df').close();
+$('ff').onsubmit=()=>{const c=inCart();if(!c.length)return;const id='t'+Date.now().toString(36),r=parse($('fr').value),s=sum(c.map(x=>x[1]));
+  S.trips[id]={date:$('fd').value||today(),shop:$('fs').value.trim(),at:Date.now(),adj:r==null?0:r-s,lines:c.map(([,t])=>({name:t.name,u:t.u,qty:t.qty,price:t.price??null,opt:Number(t.opt)||0,cat:cat(t)}))};
+  for(const[i]of c){delete S.items[i];dirty['items/'+i]=(dirty['items/'+i]||0)+1}
+  mon=S.trips[id].date.slice(0,7);open[id]=true;touch('trips/'+id);show('month');
+  toast('Покупка сохранена',()=>{delete S.trips[id];for(const[i,t]of c){S.items[i]=t;dirty['items/'+i]=(dirty['items/'+i]||0)+1}touch('trips/'+id);show('list')})};
+
+function drawOrd(){const o=order();$('ord').innerHTML=o.map((c,i)=>`<li><span>${D[c]}</span><button data-i="${i}" data-s="-1" aria-label="Выше: ${D[c]}"${i?'':' disabled style="opacity:.3"'}>↑</button><button data-i="${i}" data-s="1" aria-label="Ниже: ${D[c]}"${i<o.length-1?'':' disabled style="opacity:.3"'}>↓</button></li>`).join('')}
+$('ord').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=order(),i=+b.dataset.i,j=i+ +b.dataset.s;[o[i],o[j]]=[o[j],o[i]];S.meta.settings={...S.meta.settings,order:o};touch('meta/settings');drawOrd()};
+$('set').onclick=()=>{$('xm').textContent='';$('xi').value='';drawOrd();$('ds').showModal()};$('xclose').onclick=()=>$('ds').close();
+$('xd').hidden=!!window.claude;
+const dump=()=>JSON.stringify({app:'shop',items:S.items,trips:S.trips,meta:S.meta});
+$('xc').onclick=async()=>{try{await navigator.clipboard.writeText(dump());$('xm').textContent='Скопировано.'}catch(e){$('xi').value=dump();$('xi').select();$('xm').textContent='Скопируй выделенный текст вручную.'}};
+$('xd').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dump()],{type:'application/json'}));a.download='pokupki-'+today()+'.json';a.click()};
+function load(s){let d;try{d=JSON.parse(s)}catch(e){}
+  if(d?.app!='shop'){$('xm').textContent='Это не похоже на данные списка. Скопируй их ещё раз целиком.';return}
+  const ok={items:x=>x&&typeof x.name=='string'&&x.qty>0,trips:x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&Array.isArray(x.lines),meta:x=>x&&typeof x=='object'};let n=0;
+  for(const c of COL)for(const[id,x]of Object.entries(d[c]||{}))if(/^[\w-]+$/.test(id)&&ok[c](x)){S[c][id]=x;dirty[c+'/'+id]=1;n++}
+  if(n)touch(Object.keys(dirty)[0]);drawOrd();$('xi').value='';$('xm').textContent=`Загружено. В списке ${Object.keys(S.items).length}, походов ${Object.keys(S.trips).length}.`}
+$('xl').onclick=()=>load($('xi').value);$('xf').onchange=async e=>{const f=e.target.files[0];if(f)load(await f.text());e.target.value=''};
+
+const H=window.claude?.hot;H?.snapshot?.(()=>({n:$('new').value,s:$('ns').value,v:view}));
+H?.ready?.(d=>{if(d?.n)$('new').value=d.n;if(d?.s)$('ns').value=d.s;if(d?.v=='month')show('month')});
+draw();
+const empty=s=>{if(!Object.keys(S.items).length){$('msg').hidden=false;$('msg').textContent=s}};
+const none='Список пуст. Добавь первый товар.';
+if(!window.claude){empty(none);navigator.storage?.persist?.().catch(()=>{});
+  if(location.protocol=='https:'&&navigator.serviceWorker)navigator.serviceWorker.register('sw.js').catch(()=>{})}
+else{
+  const fail=()=>empty('Список не загрузился. Проверь интернет и открой страницу ещё раз.'),wait=setTimeout(fail,10000);
+  (async()=>{
+    try{db=await window.claude.use('db')||null}catch(e){}
+    if(!db){fail();return}
+    for(const c of COL)db.collection(c).onSnapshot(s=>{
+      const fresh=!s.metadata?.fromCache;if(!fresh&&!s.docs.length)return;
+      const seen={};for(const d of s.docs){seen[d.id]=1;if(!dirty[c+'/'+d.id])S[c][d.id]=JSON.parse(JSON.stringify(d.data()))}
+      if(fresh)for(const id in S[c])if(!seen[id]&&!dirty[c+'/'+id])delete S[c][id];
+      keep();draw();if(c=='items'){clearTimeout(wait);empty(none)}
+    },fail);
+    flush();
+  })();
+}
+}
+</script></body></html>
